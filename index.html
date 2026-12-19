@@ -1,0 +1,16 @@
+<!DOCTYPE html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>海贼无双4 移植进度</title>
+<style>body{font-family:-apple-system,sans-serif;background:#0b1220;color:#e8eef7;margin:0;padding:24px}h1{font-size:20px}.bar{height:26px;background:#1c2a44;border-radius:13px;overflow:hidden;margin:14px 0}.fill{height:100%;background:linear-gradient(90deg,#f5a623,#f76b1c);width:0%;transition:width .6s}.meta{color:#9db4d4;font-size:14px;line-height:1.7}.stage{font-size:16px;margin-top:10px}</style></head>
+<body><h1>🏴‍☠️ 海贼无双4 → iPhone 移植进度</h1>
+<div class="stage" id="stage">连接中…</div>
+<div class="bar"><div class="fill" id="fill"></div></div>
+<div class="meta" id="meta"></div>
+<script>
+const RAW='https://raw.githubusercontent.com/cxx1212/opw4-build/progress/progress.json';
+async function tick(){try{const r=await fetch(RAW+'?t='+Date.now());const d=await r.json();
+document.getElementById('stage').textContent=d.stage||'';
+document.getElementById('fill').style.width=(d.pct||0)+'%';
+document.getElementById('meta').innerHTML=(d.detail||'')+'<br>更新时间：'+(d.updated||'');
+}catch(e){document.getElementById('meta').textContent='等待进度数据…';}}
+tick();setInterval(tick,15000);
+</script></body></html>
