@@ -1,6 +1,6 @@
 {
-  "detail": "run 50600152345：Build IPA 已成功（16:12:51→约18:05，约112分钟），Verify IPA zip 与 RomFS 校验均 success；Publish 上传分片中（release opw4-build-run-50600152345 已建，SHA256SUMS 与 ipa.part-00 已上传）。发布完成后下载合并校验，先传 IPA 上 Drive 交付。",
-  "pct": 70,
-  "stage": "云构建完成，发布产物中",
-  "updated": "18:11:00"
+  "detail": "run 50600152345 全部 success（Build IPA/Verify/RomFS校验/Publish 均完成，18:22）。产物：IPA 3,081,833,404B（2片）+ RomFS.img 15,083,492,182B（8片）+ SHA256SUMS。正在下载合并校验，随后先传 IPA 上 Drive 交付（两段式）。",
+  "pct": 75,
+  "stage": "Drive 交付中（下载合并校验）",
+  "updated": "18:23:00"
 }
