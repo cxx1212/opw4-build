@@ -1,6 +1,6 @@
 {
-  "detail": "RomFS 分片已下齐，正在合并并校验 SHA256，校验通过后自动删 Drive IPA 并上传 RomFS（上传较久），验证直链后发链接。手机请预留≥20GB。",
-  "pct": 97.0,
-  "stage": "Drive 交付第二段（RomFS 合并校验中）",
-  "updated": "21:31:28"
+  "detail": "RomFS 已合并并通过 SHA256 校验，正在删 Drive 上的 IPA 腾空间，随后上传 RomFS.img（14.05GiB，上传较久），验证未登录直链后发链接。手机请预留≥20GB。",
+  "pct": 97.2,
+  "stage": "Drive 交付第二段（RomFS 上传准备中）",
+  "updated": "21:34:32"
 }
