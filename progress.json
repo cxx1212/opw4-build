@@ -1,6 +1,6 @@
 {
-  "detail": "run 50600152345 全部 success（Build IPA/Verify/RomFS校验/Publish 均完成，18:22）。产物：IPA 3,081,833,404B（2片）+ RomFS.img 15,083,492,182B（8片）+ SHA256SUMS。正在下载合并校验，随后先传 IPA 上 Drive 交付（两段式）。",
-  "pct": 75,
-  "stage": "Drive 交付中（下载合并校验）",
-  "updated": "18:23:00"
+  "detail": "云构建已成功，产物下载合并中（5路并行，约7MB/s，18.16GB预计约40分钟）；校验通过后先传 IPA（3.08GB）上 Drive 给直链装机，装好再传 RomFS.img（15.08GB）。手机请预留≥20GB。",
+  "pct": 78,
+  "stage": "Drive 交付中（下载产物）",
+  "updated": "18:28:00"
 }
