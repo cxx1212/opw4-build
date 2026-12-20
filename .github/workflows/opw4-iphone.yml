@@ -68,6 +68,14 @@ jobs:
           wc -c stage/keys/prod.keys stage/keys/title.keys
       - name: Install build tools
         run: brew install xcodegen glslang
+      - name: Free disk space
+        run: |
+          ls -d /Applications/Xcode*.app 2>/dev/null || true
+          for x in /Applications/Xcode_*.app; do
+            if [ "$x" != "/Applications/Xcode_27.2.app" ]; then echo "removing $x"; sudo rm -rf "$x"; fi
+          done
+          sudo rm -rf /Library/Developer/CoreSimulator/Caches 2>/dev/null || true
+          df -h
       - name: Build IPA
         run: |
           python3 scripts/build_ipa_from_nsp.py stage/nsp \
@@ -76,8 +84,30 @@ jobs:
             --title-id 010089C00DA6A000 \
             --out work/OnePiecePirateWarriors4.ipa \
             --work-dir work/010089C00DA6A000_build \
-            --keep-extracted
+            --keep-extracted &
+          BUILD_PID=$!
+          # Run 50579981733 died after the shader step: the build script
+          # aborts packaging when <5GB is free, and the 15GB of stage NSPs
+          # sat unused after extraction. Once the shader step starts (NSPs
+          # no longer read), delete them and the converted-NSP copies.
+          (
+            while kill -0 "$BUILD_PID" 2>/dev/null; do
+              if [ -d work/010089C00DA6A000_build/shader ] && [ -f work/010089C00DA6A000_build/extract/v1179648/RomFS.img ]; then
+                sleep 30
+                echo "extraction done, shaders running: freeing stage NSPs"
+                rm -rf stage/nsp work/010089C00DA6A000_build/nsp
+                df -h
+                break
+              fi
+              sleep 20
+            done
+          ) &
+          set +e
+          wait "$BUILD_PID"
+          RC=$?
+          set -e
           df -h
+          exit "$RC"
       - name: Verify IPA zip
         run: |
           unzip -t work/OnePiecePirateWarriors4.ipa > /dev/null && echo 'zip OK'
@@ -103,7 +133,7 @@ jobs:
           GSIZE=$(echo "$GOT" | sed -n 's/.*size=\([0-9]*\).*/\1/p'); GINDEX=$(echo "$GOT" | sed -n 's/.*index=\([0-9a-f]*\).*/\1/p')
           if [ "$WSIZE" != "$GSIZE" ] || [ "$WINDEX" != "$GINDEX" ]; then echo "::error::RomFS identity mismatch (want size=$WSIZE index=$WINDEX, got size=$GSIZE index=$GINDEX)"; exit 1; fi
           echo "RomFS identity verified against IPA romfs.id"
-          rm -rf stage work/010089C00DA6A000_build/extract
+          rm -rf stage work/010089C00DA6A000_build/extract work/010089C00DA6A000_build/shader work/010089C00DA6A000_build/tmp work/010089C00DA6A000_build/ipa work/010089C00DA6A000_build/tools
           df -h
       - name: Publish build outputs as release assets
         if: always()
