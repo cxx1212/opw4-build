@@ -1,6 +1,6 @@
 {
-  "detail": "云构建已成功，产物下载合并中（5路并行，约7MB/s，18.16GB预计约40分钟）；校验通过后先传 IPA（3.08GB）上 Drive 给直链装机，装好再传 RomFS.img（15.08GB）。手机请预留≥20GB。",
-  "pct": 78,
-  "stage": "Drive 交付中（下载产物）",
-  "updated": "18:28:00"
+  "detail": "云构建已成功。交付改 IPA 优先：先下 IPA（3.08GB）校验后上 Drive 给直链装机，RomFS.img（15.08GB）随后下载备好，老板装好 IPA 后再传。下载约2.4MB/s，IPA 预计约30分钟。手机请预留≥20GB。",
+  "pct": 80,
+  "stage": "Drive 交付中（IPA 优先）",
+  "updated": "18:35:00"
 }
