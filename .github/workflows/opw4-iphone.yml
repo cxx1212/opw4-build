@@ -1,0 +1,123 @@
+# One Piece: Pirate Warriors 4 -> iPhone IPA, Mac-only build on a GitHub-hosted runner.
+# The game NSPs arrive as an AES-256 encrypted stage kit in this repo's
+# opw4-stage-1 release (key is an Actions secret); keys arrive as base64
+# GitHub Actions secrets. No plain game files or keys live in this repo.
+name: opw4-iphone
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: 'cxx1212/nxnative ref to build'
+        required: true
+        default: 'opw4-20261220'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: xcode-27
+    timeout-minutes: 360
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: cxx1212/nxnative
+          ref: ${{ inputs.ref }}
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: opw4-build-repo
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install Python deps
+        run: python3 -m pip install lz4 "capstone>=5,<6" fonttools zbic nsz backports.zstd zstandard requests
+      - name: Disk + toolchain
+        run: |
+          df -h
+          xcodebuild -version
+          python3 --version
+      - name: Fetch encrypted stage kit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OPW4_KIT_KEY: ${{ secrets.OPW4_KIT_KEY }}
+        run: |
+          T0=$(date +%s)
+          mkdir -p kitdl kitdec
+          gh release download opw4-stage-1 --pattern 'kit.tar.part-*.enc' --dir kitdl -R cxx1212/opw4-build
+          ls -la kitdl
+          echo "kit download took $(( $(date +%s) - T0 ))s"
+          for f in kitdl/kit.tar.part-*.enc; do
+            openssl enc -d -aes-256-cbc -pbkdf2 -in "$f" -out "kitdec/$(basename "${f%.enc}")" -pass env:OPW4_KIT_KEY
+          done
+          cat kitdec/kit.tar.part-* > kit.tar
+          tar xf kit.tar
+          rm -rf kitdl kitdec kit.tar
+          ls -la stage/nsp
+          (cd stage/nsp && shasum -a 256 -c ../sha256sums.txt)
+          df -h
+      - name: Install keys from secrets
+        env:
+          PROD_KEYS_B64: ${{ secrets.PROD_KEYS_B64 }}
+          TITLE_KEYS_B64: ${{ secrets.TITLE_KEYS_B64 }}
+        run: |
+          mkdir -p stage/keys
+          printf '%s' "$PROD_KEYS_B64" | base64 -d > stage/keys/prod.keys
+          printf '%s' "$TITLE_KEYS_B64" | base64 -d > stage/keys/title.keys
+          wc -c stage/keys/prod.keys stage/keys/title.keys
+      - name: Install build tools
+        run: brew install xcodegen glslang
+      - name: Build IPA
+        run: |
+          python3 scripts/build_ipa_from_nsp.py stage/nsp \
+            -k stage/keys/prod.keys \
+            --romfs separate \
+            --title-id 010089C00DA6A000 \
+            --out work/OnePiecePirateWarriors4.ipa \
+            --work-dir work/010089C00DA6A000_build \
+            --keep-extracted
+          df -h
+      - name: Verify IPA zip
+        run: |
+          unzip -t work/OnePiecePirateWarriors4.ipa > /dev/null && echo 'zip OK'
+          unzip -l work/OnePiecePirateWarriors4.ipa | head -40
+          ls -la work/OnePiecePirateWarriors4.ipa
+          shasum -a 256 work/OnePiecePirateWarriors4.ipa
+      - name: Locate and verify RomFS image
+        if: always()
+        run: |
+          IMG="work/010089C00DA6A000_build/extract/v1179648/RomFS.img"
+          if [ ! -f "$IMG" ]; then
+            echo "v1179648 image $IMG missing; falling back to the largest .img in the build dir"
+            IMG=$(find work/010089C00DA6A000_build -name '*.img' -type f -exec stat -f '%z %N' {} \; | sort -rn | head -1 | cut -d' ' -f2-)
+          fi
+          echo "RomFS image: $IMG"
+          cp "$IMG" work/RomFS.img; ls -la work/RomFS.img
+          shasum -a 256 work/RomFS.img
+          WANT=$(unzip -p work/OnePiecePirateWarriors4.ipa Payload/DmIOS.app/romfs.id)
+          GOT=$(python3 dm/tools/romfs_image.py --identity work/RomFS.img)
+          echo "want: $WANT"
+          echo "got:  $GOT"
+          WSIZE=$(echo "$WANT" | sed -n 's/.*size=\([0-9]*\).*/\1/p'); WINDEX=$(echo "$WANT" | sed -n 's/.*index=\([0-9a-f]*\).*/\1/p')
+          GSIZE=$(echo "$GOT" | sed -n 's/.*size=\([0-9]*\).*/\1/p'); GINDEX=$(echo "$GOT" | sed -n 's/.*index=\([0-9a-f]*\).*/\1/p')
+          if [ "$WSIZE" != "$GSIZE" ] || [ "$WINDEX" != "$GINDEX" ]; then echo "::error::RomFS identity mismatch (want size=$WSIZE index=$WINDEX, got size=$GSIZE index=$GINDEX)"; exit 1; fi
+          echo "RomFS identity verified against IPA romfs.id"
+      - name: Publish build outputs as release assets
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="opw4-build-run-${{ github.run_id }}"
+          split -b 1900m -d -a 2 work/RomFS.img work/romfs.part-
+          ls -la work/romfs.part-*
+          gh release create "$TAG" -R cxx1212/opw4-build --title "OPW4 build run ${{ github.run_id }}" --notes "IPA + split RomFS.img parts (cat romfs.part-* > RomFS.img)." work/OnePiecePirateWarriors4.ipa work/romfs.part-*
+          gh release view "$TAG" -R cxx1212/opw4-build --json assets --jq '.assets[] | "\(.name) \(.size)"'
+      - name: Upload build logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: opw4-build-logs
+          path: work/010089C00DA6A000_build/logs
+          if-no-files-found: warn
