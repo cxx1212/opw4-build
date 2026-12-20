@@ -1,6 +1,6 @@
 {
-  "detail": "RomFS 已合并并通过 SHA256 校验，正在删 Drive 上的 IPA 腾空间，随后上传 RomFS.img（14.05GiB，上传较久），验证未登录直链后发链接。手机请预留≥20GB。",
-  "pct": 97.2,
-  "stage": "Drive 交付第二段（RomFS 上传准备中）",
-  "updated": "21:34:32"
+  "detail": "RomFS 已合并并通过 SHA256 校验（21:34），Drive IPA 已删并清空回收站腾出配额，RomFS.img 正在上传 Drive：已传约 192MiB / 14.05GiB（约1%），速度约 4–6 MiB/s（波动），预计还需约 40–60 分钟（随网速变），传完自动校验远端大小、生成直链并做未登录验证，通过后发链接。手机请预留≥20GB。",
+  "pct": 97.3,
+  "stage": "Drive 交付第二段（RomFS 上传中）",
+  "updated": "21:39:30"
 }
