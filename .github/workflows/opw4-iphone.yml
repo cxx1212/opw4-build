@@ -45,16 +45,15 @@ jobs:
           OPW4_KIT_KEY: ${{ secrets.OPW4_KIT_KEY }}
         run: |
           T0=$(date +%s)
-          mkdir -p kitdl kitdec
+          mkdir -p kitdl
           gh release download opw4-stage-1 --pattern 'kit.tar.part-*.enc' --dir kitdl -R cxx1212/opw4-build
           ls -la kitdl
           echo "kit download took $(( $(date +%s) - T0 ))s"
-          for f in kitdl/kit.tar.part-*.enc; do
-            openssl enc -d -aes-256-cbc -pbkdf2 -in "$f" -out "kitdec/$(basename "${f%.enc}")" -pass env:OPW4_KIT_KEY
-          done
-          cat kitdec/kit.tar.part-* > kit.tar
-          tar xf kit.tar
-          rm -rf kitdl kitdec kit.tar
+          df -h
+          # Stream-decrypt straight into tar (no decrypted copies on disk):
+          # the 15.5GB kit otherwise peaks at ~4x its size and fills the runner disk.
+          (for f in kitdl/kit.tar.part-*.enc; do openssl enc -d -aes-256-cbc -pbkdf2 -in "$f" -pass env:OPW4_KIT_KEY || exit 1; rm -f "$f"; done) | tar xf -
+          rm -rf kitdl
           ls -la stage/nsp
           (cd stage/nsp && shasum -a 256 -c ../sha256sums.txt)
           df -h
@@ -94,7 +93,7 @@ jobs:
             IMG=$(find work/010089C00DA6A000_build -name '*.img' -type f -exec stat -f '%z %N' {} \; | sort -rn | head -1 | cut -d' ' -f2-)
           fi
           echo "RomFS image: $IMG"
-          cp "$IMG" work/RomFS.img; ls -la work/RomFS.img
+          mv "$IMG" work/RomFS.img; ls -la work/RomFS.img
           shasum -a 256 work/RomFS.img
           WANT=$(unzip -p work/OnePiecePirateWarriors4.ipa Payload/DmIOS.app/romfs.id)
           GOT=$(python3 dm/tools/romfs_image.py --identity work/RomFS.img)
@@ -104,15 +103,19 @@ jobs:
           GSIZE=$(echo "$GOT" | sed -n 's/.*size=\([0-9]*\).*/\1/p'); GINDEX=$(echo "$GOT" | sed -n 's/.*index=\([0-9a-f]*\).*/\1/p')
           if [ "$WSIZE" != "$GSIZE" ] || [ "$WINDEX" != "$GINDEX" ]; then echo "::error::RomFS identity mismatch (want size=$WSIZE index=$WINDEX, got size=$GSIZE index=$GINDEX)"; exit 1; fi
           echo "RomFS identity verified against IPA romfs.id"
+          rm -rf stage work/010089C00DA6A000_build/extract
+          df -h
       - name: Publish build outputs as release assets
         if: always()
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG="opw4-build-run-${{ github.run_id }}"
+          gh release create "$TAG" -R cxx1212/opw4-build --title "OPW4 build run ${{ github.run_id }}" --notes "IPA + split RomFS.img parts (cat romfs.part-* > RomFS.img)." work/OnePiecePirateWarriors4.ipa
           split -b 1900m -d -a 2 work/RomFS.img work/romfs.part-
+          rm -f work/RomFS.img
           ls -la work/romfs.part-*
-          gh release create "$TAG" -R cxx1212/opw4-build --title "OPW4 build run ${{ github.run_id }}" --notes "IPA + split RomFS.img parts (cat romfs.part-* > RomFS.img)." work/OnePiecePirateWarriors4.ipa work/romfs.part-*
+          for p in work/romfs.part-*; do gh release upload "$TAG" "$p" -R cxx1212/opw4-build; rm -f "$p"; done
           gh release view "$TAG" -R cxx1212/opw4-build --json assets --jq '.assets[] | "\(.name) \(.size)"'
       - name: Upload build logs
         if: always()
