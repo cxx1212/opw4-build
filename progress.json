@@ -1,6 +1,6 @@
 {
-  "detail": "云构建已成功（run 50600152345）。IPA 下载中：2.97 GB / 3.08 GB（96.3%），下载完校验 SHA256 后上 Drive 给直链；RomFS.img（15.08GB）随后下载备好，老板装好 IPA 后再传。手机请预留≥20GB。",
-  "pct": 84.8,
-  "stage": "Drive 交付中（IPA 下载）",
-  "updated": "18:55:25"
+  "detail": "IPA 下载完成，SHA256 校验后正在上传 Google Drive，完成后给直链。RomFS.img（15.08GB）随后下载备好。手机请预留≥20GB。",
+  "pct": 87.0,
+  "stage": "Drive 交付中（IPA 上传 Drive）",
+  "updated": "18:56:25"
 }
