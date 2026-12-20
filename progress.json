@@ -1,6 +1,6 @@
 {
-  "detail": "IPA 下载完成且 SHA256 校验通过，正在上传 Google Drive（2.16/3.08 GB，约 70%），完成后给直链。RomFS.img（15.08GB）随后下载备好。手机请预留≥20GB。",
-  "pct": 88.5,
+  "detail": "IPA 下载完成且 SHA256 校验通过，正在上传 Google Drive（2.30/3.08 GB，约 75%），完成后给直链。RomFS.img（15.08GB）随后下载备好。手机请预留≥20GB。",
+  "pct": 88.7,
   "stage": "Drive 交付中（IPA 上传 Drive）",
-  "updated": "19:44:05"
+  "updated": "19:44:55"
 }
