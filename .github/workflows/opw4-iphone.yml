@@ -141,11 +141,19 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG="opw4-build-run-${{ github.run_id }}"
-          gh release create "$TAG" -R cxx1212/opw4-build --title "OPW4 build run ${{ github.run_id }}" --notes "IPA + split RomFS.img parts (cat romfs.part-* > RomFS.img)." work/OnePiecePirateWarriors4.ipa
+          # Run 50589344030: IPA is 3.08GB (4.18GB msl shader library), over
+          # the 2GiB GitHub release-asset limit (HTTP 422). Split the IPA
+          # into <1900m parts like RomFS; the VM reassembles and verifies
+          # against SHA256SUMS before Drive delivery.
+          (cd work && shasum -a 256 OnePiecePirateWarriors4.ipa RomFS.img > SHA256SUMS)
+          cat work/SHA256SUMS
+          split -b 1900m -d -a 2 work/OnePiecePirateWarriors4.ipa work/ipa.part-
+          rm -f work/OnePiecePirateWarriors4.ipa
           split -b 1900m -d -a 2 work/RomFS.img work/romfs.part-
           rm -f work/RomFS.img
-          ls -la work/romfs.part-*
-          for p in work/romfs.part-*; do gh release upload "$TAG" "$p" -R cxx1212/opw4-build; rm -f "$p"; done
+          gh release create "$TAG" -R cxx1212/opw4-build --title "OPW4 build run ${{ github.run_id }}" --notes "Split IPA + RomFS.img parts (cat ipa.part-* > OnePiecePirateWarriors4.ipa; cat romfs.part-* > RomFS.img). Verify with SHA256SUMS." work/SHA256SUMS
+          ls -la work/ipa.part-* work/romfs.part-*
+          for p in work/ipa.part-* work/romfs.part-*; do gh release upload "$TAG" "$p" -R cxx1212/opw4-build; rm -f "$p"; done
           gh release view "$TAG" -R cxx1212/opw4-build --json assets --jq '.assets[] | "\(.name) \(.size)"'
       - name: Upload build logs
         if: always()
