@@ -1,6 +1,6 @@
 {
-  "detail": "run 50600152345 编译 IPA 中（16:12:51 开始，已约 102 分钟，上一轮同步骤约 113 分钟）；17:54 复核：前置 10 步全 success，Build IPA 运行中，Verify/Publish 待运行，构建产物未发布。Drive 空闲 14.998 GiB、本地空闲 70G，两段式交付就绪。",
-  "pct": 60,
-  "stage": "云构建中（发布修复后重试）",
-  "updated": "17:54:51"
+  "detail": "run 50600152345：Build IPA 已成功（16:12:51→约18:05，约112分钟），Verify IPA zip 与 RomFS 校验均 success；Publish 上传分片中（release opw4-build-run-50600152345 已建，SHA256SUMS 与 ipa.part-00 已上传）。发布完成后下载合并校验，先传 IPA 上 Drive 交付。",
+  "pct": 70,
+  "stage": "云构建完成，发布产物中",
+  "updated": "18:11:00"
 }
