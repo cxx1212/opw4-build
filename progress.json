@@ -1,6 +1,5 @@
 {
-  "stage": "下载完成，正在 survey（查架构与支持情况）",
-  "pct": 100.0,
-  "detail": "已下载 15.27 GB / 共 14.35 GB · 已完成文件 28/28",
-  "updated": "08:14:25"
+  "detail": "ARM64/NVN/SDK8.3.2 · 金手指 BID 匹配 · 合并 RomFS 208 文件 15.08GB · 着色器 56,362 个",
+  "pct": 45,
+  "stage": "survey 完成，准备构建（新建 profile + 云构建）"
 }
