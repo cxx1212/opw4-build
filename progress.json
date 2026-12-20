@@ -1,6 +1,6 @@
 {
-  "detail": "老板已确认 IPA 下载完成，第二段已启动：RomFS.img 本地备料 2.01GB / 15.08GB（13.3%），备好后自动删 Drive IPA 并上传 RomFS，验证直链后发链接。手机请预留≥20GB。",
-  "pct": 90.7,
+  "detail": "第二段进行中：RomFS.img 本地备料 2.29GB / 15.08GB（15.2%），约 2.37 MiB/s，备好后自动删 Drive IPA 并上传 RomFS，验证直链后发链接。手机请预留≥20GB。",
+  "pct": 90.8,
   "stage": "Drive 交付第二段（RomFS 备料中，备好自动上传）",
-  "updated": "20:03:54"
+  "updated": "20:05:47"
 }
