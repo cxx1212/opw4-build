@@ -1,6 +1,6 @@
 {
-  "detail": "IPA 已上 Google Drive 并验证未登录可下载，直链已就绪。RomFS.img 本地备料中：已下 1.72GB / 15.08GB（11.4%）。老板确认 IPA 装好后删 Drive IPA 再传 RomFS。手机请预留≥20GB。",
-  "pct": 90.6,
-  "stage": "Drive 交付中（IPA 已就绪，RomFS 备料中）",
-  "updated": "20:02:19"
+  "detail": "老板已确认 IPA 下载完成，第二段已启动：RomFS.img 本地备料 2.01GB / 15.08GB（13.3%），备好后自动删 Drive IPA 并上传 RomFS，验证直链后发链接。手机请预留≥20GB。",
+  "pct": 90.7,
+  "stage": "Drive 交付第二段（RomFS 备料中，备好自动上传）",
+  "updated": "20:03:54"
 }
